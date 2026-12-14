@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record my portfolio voice</title>
+<style>
+body{max-width:680px;margin:8vh auto;padding:20px;background:#081626;color:#eaf4ff;font:17px/1.6 system-ui}
+select,button,a{display:inline-block;max-width:100%;font:inherit;border-radius:12px;border:1px solid #38556c;padding:10px 18px;background:#102c43;color:white;cursor:pointer}
+button,a{background:#8bf1d7;color:#072131;font-weight:600}
+[hidden]{display:none}p{color:#a8bfd0}article{margin:24px 0;padding:24px;border-radius:18px;background:#11293d;font-size:22px}
+audio{display:block;margin:20px 0}small{letter-spacing:3px;color:#8bf1d7}
+</style>
+<small>MONISHWAR / VOICE STUDIO</small><h1>Record your own narration</h1>
+<p>Read the line in your own voice. Listen back, then download the clip. Nothing is uploaded. Save each clip in the same folder and keep the suggested filename.</p>
+<select id="lines" aria-label="Script"></select><article id="text"></article>
+<button id="record">Record</button> <a id="save" hidden>Download</a>
+<audio id="review" controls></audio><p id="status" role="status"></p>
+<script>
+const lines=document.querySelector('#lines'),label=document.querySelector('#text'),button=document.querySelector('#record'),review=document.querySelector('#review'),save=document.querySelector('#save'),statusText=document.querySelector('#status');
+const scripts={
+  "welcome": "Hey, I’m Monishwar. Where would you like to start?",
+  "intro": "Hi, I’m Monishwar M C. I studied mechanical engineering and joined JSW Steel as an Assistant Manager. I also build web applications and AI tools. Would you like to see my projects?",
+  "contact": "You can reach me by email or find me on LinkedIn. Pick a channel at my antenna to open it.",
+  "skills": "I work with Python, PyTorch, FastAPI, React and TypeScript. Pick a fruit on my tree to explore a skill. Which one interests you?",
+  "education": "I studied Mechanical Engineering at Sri Krishna College of Engineering and Technology from 2020 to 2024. My CGPA was 8.14.",
+  "experience": "I joined JSW Steel in July 2024. I work as an Assistant Manager in the coke oven department at Vijayanagara. Working with mechanical systems shaped how I think about solving software problems.",
+  "certificates": "I studied machine learning with DeepLearning.AI and language models with Hugging Face. Select a framed certificate to take a closer look.",
+  "hello": "Hey, I’m Monishwar! Would you like to see my projects or hear about my background?",
+  "thanks": "You’re welcome! Feel free to explore or ask me another question.",
+  "projects": "I built Health Copilot for health and fitness. LinkBin was my hackathon-winning project. You can also try my interactive Rubik’s Cube. Which one would you like to see?",
+  "overview": "Hi, I’m Monishwar M C. I build full-stack applications and AI tools. Start at the Projects stage for my demos, explore the Skill Tree for my tools, and visit the timeline for my education and work at JSW Steel.",
+  "project-0": "I built Health Copilot to answer health and fitness questions. It uses retrieval-augmented generation, so the assistant can look up relevant information before composing an answer. Would you like to see LinkBin next?",
+  "project-1": "LinkBin was my hackathon-winning project. I combined connected bins with blockchain records so people could track recycling activity. Want to try my 3D cube next?",
+  "project-2": "I made this interactive Rubik’s Cube in React Three Fiber. You can rotate the view and turn individual faces. Try a move on the screen.",
+  "project-3": "I built Signature ID on the XDC network to explore self-sovereign identity. The idea was to give people control over their own digital identity.",
+  "project-4": "I trained a ConvNeXt Base model in PyTorch to classify images of Tamil actors. I wanted to see how a pretrained vision model could learn this specific task.",
+  "project-5": "Here I collected my early machine learning experiments. These projects helped me practise the fundamentals before I started building full applications."
+};
+let recorder;
+for(const key of Object.keys(scripts))lines.add(new Option(key,key));
+lines.onchange=()=>{label.textContent=scripts[lines.value];save.hidden=true;review.removeAttribute('src');statusText.textContent=''};
+lines.onchange();
+button.onclick=async()=>{
+ if(recorder?.state==='recording'){recorder.stop();return}
+ let stream;
+ try{
+ button.disabled=true;lines.disabled=true;
+ stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ recorder=new MediaRecorder(stream);
+ const pieces=[];recorder.ondataavailable=e=>pieces.push(e.data);
+ recorder.onstop=()=>{
+ stream.getTracks().forEach(t=>t.stop());
+ const url=URL.createObjectURL(new Blob(pieces,{type:recorder.mimeType}));
+ review.src=save.href=url;save.download=lines.value+'.'+(recorder.mimeType.includes('mp4')?'mp4':recorder.mimeType.includes('ogg')?'ogg':'webm');
+ save.hidden=false;button.textContent='Record again';lines.disabled=false;statusText.textContent='Listen before saving.';
+ };
+ recorder.start();save.hidden=true;button.textContent='Stop recording';statusText.textContent='Recording…';
+ }catch{stream?.getTracks().forEach(t=>t.stop());lines.disabled=false;statusText.textContent='Check microphone permission or open this page on localhost.'}
+ finally{button.disabled=false}
+};
+</script></html>

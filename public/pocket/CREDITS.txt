@@ -1,0 +1,10 @@
+Monishwar's portfolio · synthetic English voice
+Pocket TTS English 18M by Kyutai, https://huggingface.co/kyutai/pocket-tts
+ONNX export by Maxime, https://huggingface.co/maxime/pocket-tts-18m-onnx
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+English model english_18m_refl_2026-10. Quantized language model, flow,
+text conditioner and decoder from that export. Vocabulary converted to JSON.
+Browser inference implementation and voice-conditioned narration added for
+this portfolio. The original recording and speaker encoder are excluded.
+Use only authorized voices. Identify synthetic speech as AI-generated.
+ONNX Runtime Web 1.22.0, Microsoft, MIT. See ORT-LICENSE.txt.

@@ -1,0 +1,19 @@
+{
+  "welcome": "Hey, I’m Monishwar. Where would you like to start?",
+  "intro": "Hi, I’m Monishwar M C. I studied mechanical engineering and joined JSW Steel as an Assistant Manager. I also build web applications and AI tools. Would you like to see my projects?",
+  "contact": "You can reach me by email or find me on LinkedIn.",
+  "skills": "I work with Python, PyTorch, FastAPI, React and TypeScript. Pick a fruit on my tree to explore a skill. Which one interests you?",
+  "education": "I studied Mechanical Engineering at Sri Krishna College of Engineering and Technology from 2020 to 2024. My CGPA was 8.14.",
+  "experience": "I joined JSW Steel in July 2024. I work as an Assistant Manager in the coke oven department at Vijayanagara. Working with mechanical systems shaped how I think about solving software problems.",
+  "certificates": "I studied machine learning with DeepLearning.AI and language models with Hugging Face. Select a framed certificate to take a closer look.",
+  "hello": "Hey, I’m Monishwar! Would you like to see my projects or hear about my background?",
+  "thanks": "You’re welcome! Feel free to explore or ask me another question.",
+  "projects": "I built Health Copilot for health and fitness. LinkBin was my hackathon-winning project. You can also try my interactive Rubik’s Cube. Which one would you like to see?",
+  "overview": "Hi, I’m Monishwar M C. I build full-stack applications and AI tools. Start at the Projects stage for my demos, explore the Skill Tree for my tools, and visit the timeline for my education and work at JSW Steel.",
+  "project-0": "I built Health Copilot to answer health and fitness questions. It uses retrieval-augmented generation, so the assistant can look up relevant information before composing an answer. Would you like to see LinkBin next?",
+  "project-1": "LinkBin was my hackathon-winning project. I combined connected bins with blockchain records so people could track recycling activity. Want to try my 3D cube next?",
+  "project-2": "I made this interactive Rubik’s Cube in React Three Fiber. You can rotate the view and turn individual faces. Try a move on the screen.",
+  "project-3": "I built Signature ID on the XDC network to explore self-sovereign identity. The idea was to give people control over their own digital identity.",
+  "project-4": "I trained a ConvNeXt Base model in PyTorch to classify images of Tamil actors. I wanted to see how a pretrained vision model could learn this specific task.",
+  "project-5": "Here I collected my early machine learning experiments. These projects helped me practise the fundamentals before I started building full applications."
+}

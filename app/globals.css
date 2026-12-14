@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+:root {
+  --background: #05070a;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  /* Stop pull-to-refresh and rubber-band scroll from eating joystick drags. */
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The grey flash Android paints over tapped controls reads as lag. */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: none;
+}
+
+/* Marked DOM panels keep native scroll and touch gestures off the canvas. */
+input[type="range"],
+[data-scrollable] {
+  touch-action: auto;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+iframe:focus-visible {
+  outline: 2px solid rgb(94 234 212 / 0.95);
+  outline-offset: 3px;
+}
+
+.ui-panel {
+  border-color: rgb(94 234 212 / 0.2);
+  background-color: rgb(4 12 18 / 0.94);
+  background-image:
+    radial-gradient(ellipse at 85% 0%, rgb(56 189 248 / 0.12), transparent 42%),
+    linear-gradient(145deg, rgb(11 25 33 / 0.96), rgb(4 9 14 / 0.96));
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.project-preview-frame {
+  overscroll-behavior: contain;
+  touch-action: auto;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------- the guided tour */
+
+/*
+ * The tour shows each control being used instead of listing it, so these are
+ * the movements themselves — a thumb circling a stick, a finger sweeping the
+ * view, a keycap going down. Keyframes cannot be written inline, so every
+ * animation the guide needs lives here rather than being scattered across the
+ * components that play them.
+ *
+ * The reduced-motion rule further up collapses all of them to a still frame,
+ * which is why each one is readable at 0% as well as in motion.
+ */
+
+@keyframes guide-stick {
+  /* A gentle push first — that is a walk — then a shove to the rim, which is
+     the run. The RUN badge below is timed to the second half. */
+  0%,
+  5% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(2px, -15px);
+  }
+  34% {
+    transform: translate(13px, 6px);
+  }
+  50% {
+    transform: translate(-13px, 6px);
+  }
+  64% {
+    transform: translate(0, 0);
+  }
+  80%,
+  93% {
+    transform: translate(0, -34px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes guide-run-flash {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.75);
+  }
+  80%,
+  92% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.85);
+  }
+}
+
+@keyframes guide-trail {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes guide-swipe {
+  0%,
+  8% {
+    transform: translateX(-30px) rotate(-6deg);
+  }
+  50% {
+    transform: translateX(30px) rotate(6deg);
+  }
+  92%,
+  100% {
+    transform: translateX(-30px) rotate(-6deg);
+  }
+}
+
+@keyframes guide-tap {
+  0%,
+  55%,
+  100% {
+    transform: translateY(-6px) scale(1);
+  }
+  68% {
+    transform: translateY(6px) scale(0.93);
+  }
+  80% {
+    transform: translateY(-6px) scale(1);
+  }
+}
+
+@keyframes guide-ripple {
+  0%,
+  62% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes guide-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.9;
+  }
+}
+
+@keyframes guide-press {
+  0%,
+  22%,
+  100% {
+    transform: translateY(0);
+    border-color: rgb(255 255 255 / 0.35);
+    background-color: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.8);
+  }
+  8%,
+  16% {
+    transform: translateY(3px);
+    border-color: rgb(110 231 183 / 0.9);
+    background-color: rgb(52 211 153 / 0.45);
+    color: rgb(255 255 255);
+  }
+}
+
+@keyframes guide-trace {
+  from {
+    stroke-dashoffset: 72;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.guide-stick {
+  animation: guide-stick 4.2s ease-in-out infinite;
+}
+
+.guide-run-flash {
+  animation: guide-run-flash 4.2s ease-in-out infinite;
+}
+
+.guide-trail {
+  animation: guide-trail 2.6s ease-in-out infinite;
+}
+
+.guide-swipe {
+  animation: guide-swipe 2.6s ease-in-out infinite;
+}
+
+.guide-tap {
+  animation: guide-tap 2s ease-in-out infinite;
+}
+
+.guide-ripple {
+  animation: guide-ripple 2s ease-out infinite;
+}
+
+.guide-ring {
+  animation: guide-ring 2.4s ease-in-out infinite;
+}
+
+.guide-press {
+  animation: guide-press 2.4s ease-in-out infinite;
+}
+
+.guide-trace {
+  stroke-dasharray: 6 6;
+  animation: guide-trace 1.4s linear infinite;
+}
+
+/* Keeps a white hand legible over grass, sky or the dark side of the ship. */
+.guide-hand {
+  filter: drop-shadow(0 2px 7px rgb(0 0 0 / 0.75));
+}
+
+.cinema-inspect [data-project-screen], .cinema-inspect iframe {
+  pointer-events: auto;
+  touch-action: auto;
+}
