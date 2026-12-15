@@ -6,6 +6,7 @@ import {
   RigidBody,
 } from "@react-three/rapier";
 import { useMemo } from "react";
+import { sites } from "../world/visit";
 import {
   ABOUT_STATION,
   CONTACT_STATION,
@@ -155,19 +156,24 @@ const WorldColliders = () => {
         args={[AVATAR_BODY.height / 8, FOUNTAIN.collision]}
         position={[0, GROUND_Y + AVATAR_BODY.height / 8, 0]}
       />
+      <CylinderCollider
+        key="fountain top"
+        args={[AVATAR_BODY.height / 8, FOUNTAIN.collision / 2]}
+        position={[0, GROUND_Y + AVATAR_BODY.height / 2.6, 0]}
+      />
 
       {/* The control board. A box on the footing's footprint, run up the full
           height of the sign so nobody jumps onto the panel and stands on it. */}
       <CuboidCollider
         key="board"
         args={[
-          metres(BOARD.footing.width/2),
-          metres(BOARD.postHeight/2),
-          metres(BOARD.footing.depth/2),
+          metres(BOARD.footing.width / 2),
+          metres(BOARD.postHeight / 2),
+          metres(BOARD.footing.depth / 2),
         ]}
         position={[
           BOARD_POSITION[0],
-          BOARD_POSITION[1] + metres(BOARD.postHeight/2),
+          BOARD_POSITION[1] + metres(BOARD.postHeight / 2),
           BOARD_POSITION[2],
         ]}
         rotation={[0, BOARD_FACING, 0]}
@@ -187,6 +193,39 @@ const WorldColliders = () => {
           TREE_STATION.position[2],
         ]}
       />
+
+      {/* Flower pot colliders */}
+      {Object.entries(sites)
+        .filter(([id]) => id !== "contact")
+        .flatMap(([id, s]) => {
+          const edge =
+            id === "projects"
+              ? 7.66
+              : id === "certificates"
+                ? 6.88
+                : id === "skillTree"
+                  ? 3.9
+                  : 4.68;
+
+          return [-1, 1].flatMap((sign) =>
+            [0, 1.21, 2.45].map((z, index) => {
+              const x = sign * (edge + 0.21 * Math.sin(z * 3));
+              const f = s.facing;
+
+              return (
+                <CylinderCollider
+                  key={`pot-${id}-${sign}-${index}`}
+                  args={[metres(0.17), metres(0.235)]}
+                  position={[
+                    s.position[0] + metres(x * Math.cos(f) + z * Math.sin(f)),
+                    s.position[1] + metres(0.17),
+                    s.position[2] + metres(z * Math.cos(f) - x * Math.sin(f)),
+                  ]}
+                />
+              );
+            }),
+          );
+        })}
 
       {/*
         THE STAGE RISER — the one collider here you are meant to stand on.
@@ -269,16 +308,41 @@ const WorldColliders = () => {
         rotation={[0, PROJECTS_STATION.facing, 0]}
       />
 
-      {[-1,1].flatMap(sign=>[6.19,-1.42,.43,2.28].map((z,index)=>{
-        const site=index===0?CERTS_STATION:PROJECTS_STATION;
-        const x=sign*(index===0?4.32:4.95),f=site.facing;
-        return <CylinderCollider key={sign+"pedestal"+index} args={[metres(1),metres(index===0?.87:.6)]}
-          position={[site.position[0]+metres(x*Math.cos(f)+z*Math.sin(f)),GROUND_Y+metres(1),site.position[2]+metres(z*Math.cos(f)-x*Math.sin(f))]}/>
-      }))}
-      {[-5.87,-3.02,3.02,5.87].map(x=>{
-        const {position:[cx,,cz],facing:f}=CERTS_STATION;
-        return <CuboidCollider key={"column"+x} args={[metres(.53),metres(3.1),metres(.53)]}
-          position={[cx+metres(x*Math.cos(f)+6.75*Math.sin(f)),GROUND_Y+metres(3.1),cz+metres(6.75*Math.cos(f)-x*Math.sin(f))]} rotation={[0,f,0]}/>
+      {[-1, 1].flatMap((sign) =>
+        [6.19, -1.42, 0.43, 2.28].map((z, index) => {
+          const site = index === 0 ? CERTS_STATION : PROJECTS_STATION;
+          const x = sign * (index === 0 ? 4.32 : 4.95),
+            f = site.facing;
+          return (
+            <CylinderCollider
+              key={sign + "pedestal" + index}
+              args={[metres(1), metres(index === 0 ? 0.87 : 0.6)]}
+              position={[
+                site.position[0] + metres(x * Math.cos(f) + z * Math.sin(f)),
+                GROUND_Y + metres(1),
+                site.position[2] + metres(z * Math.cos(f) - x * Math.sin(f)),
+              ]}
+            />
+          );
+        }),
+      )}
+      {[-5.87, -3.02, 3.02, 5.87].map((x) => {
+        const {
+          position: [cx, , cz],
+          facing: f,
+        } = CERTS_STATION;
+        return (
+          <CuboidCollider
+            key={"column" + x}
+            args={[metres(0.53), metres(3.1), metres(0.53)]}
+            position={[
+              cx + metres(x * Math.cos(f) + 6.75 * Math.sin(f)),
+              GROUND_Y + metres(3.1),
+              cz + metres(6.75 * Math.cos(f) - x * Math.sin(f)),
+            ]}
+            rotation={[0, f, 0]}
+          />
+        );
       })}
       {/* The three hinged walls of the gallery. */}
       {[-1, 0, 1].map((col) => {
