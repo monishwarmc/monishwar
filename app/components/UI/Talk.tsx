@@ -45,36 +45,40 @@ export default function Talk() {
   const tour = useVisit();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState(narration.welcome as string);
-  const [source, setSource] = useState(COPY.uiMyPortfolio);
   const [busy, setBusy] = useState(false);
   const [autoSend, setAutoSend] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [portrait,setPortrait]=useState(false);
+  const [portrait, setPortrait] = useState(false);
   const [compact, setCompact] = useState(false);
   const [note, setNote] = useState("");
-  useEffect(()=>{
-    voice.portrait=portrait;
-    return ()=>{voice.portrait=false;};
-  },[portrait]);
+  useEffect(() => {
+    voice.portrait = portrait;
+    return () => {
+      voice.portrait = false;
+    };
+  }, [portrait]);
   const history = useRef<string[]>([]);
   const request = useRef<AbortController | null>(null);
   const mic = useRef<Mic | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
   const seq = useRef(0);
-  const last = useRef({ q: "hello", ticket:"" });
-  const [serverVoice,setServerVoice]=useState<boolean|null>(null);
-  const turn=useRef(0);
+  const last = useRef({ q: "hello", ticket: "" });
+  const [serverVoice, setServerVoice] = useState<boolean | null>(null);
+  const turn = useRef(0);
   const cancelSpeech = useRef<(() => void) | null>(null);
   const [generating, setGenerating] = useState(false);
   const [local, setLocal] = useState(profileReady);
   const live = local || process.env.NEXT_PUBLIC_POCKET_VOICE === "1";
   const audioOK = !muted && masterVolume > 0;
-  useEffect(()=>{
-    voice.listening=listening;
-    voice.thinking=busy||generating;
-    return ()=>{voice.listening=false;voice.thinking=false;};
-  },[listening,busy,generating]);
+  useEffect(() => {
+    voice.listening = listening;
+    voice.thinking = busy || generating;
+    return () => {
+      voice.listening = false;
+      voice.thinking = false;
+    };
+  }, [listening, busy, generating]);
   function stop() {
     seq.current++;
     cancelSpeech.current?.();
@@ -98,31 +102,40 @@ export default function Talk() {
       voice.speaking = false;
     };
   }, []);
-  function reactTo(question:string,text:string){
-    if(visit().phase==="walking")return;
+  function reactTo(question: string, text: string) {
+    if (visit().phase === "walking") return;
     startEmote();
-    const q=question.toLowerCase();
-    const cue=q+" "+text.toLowerCase();
+    const q = question.toLowerCase();
+    const cue = q + " " + text.toLowerCase();
     setAnimation(
-      /^(hi|hey|hello)\b|who are you|introduce yourself/.test(q) ? "waving_hand_gesture(hello)" :
-      /thank|bye|see you/.test(q) ? "saluting_hand_gesture" :
-      /award|won|hackathon/.test(cue) ? "fist_pumping_hand-gesture" :
-      /show|look|demo|over here/.test(cue) && visit().site ? "showing_the_background-hand_gesture" :
-      turn.current%2 ? "Acknowledging" : "Agreeing"
+      /^(hi|hey|hello)\b|who are you|introduce yourself/.test(q)
+        ? "waving_hand_gesture(hello)"
+        : /thank|bye|see you/.test(q)
+          ? "saluting_hand_gesture"
+          : /award|won|hackathon/.test(cue)
+            ? "fist_pumping_hand-gesture"
+            : /show|look|demo|over here/.test(cue) && visit().site
+              ? "showing_the_background-hand_gesture"
+              : turn.current % 2
+                ? "Acknowledging"
+                : "Agreeing",
     );
   }
   function read(text: string, useFiles = true) {
     stop();
-    if (!audioOK) {setNote("Sound is muted. Enable sound and press Replay.");return;}
-    if(note.startsWith("Speech stopped"))setNote("");
+    if (!audioOK) {
+      setNote("Sound is muted. Enable sound and press Replay.");
+      return;
+    }
+    if (note.startsWith("Speech stopped")) setNote("");
     resumeAudio();
     const serial = seq.current;
     function begin() {
       if (serial !== seq.current) return;
       voice.speaking = true;
       setSpeaking(true);
-      voice.beat=performance.now();
-      reactTo(last.current.q,text);
+      voice.beat = performance.now();
+      reactTo(last.current.q, text);
     }
     function finish() {
       if (serial === seq.current) {
@@ -141,22 +154,31 @@ export default function Talk() {
       : matches
         ? "/voice/" + key + ".mp3"
         : null;
-    if(useFiles && !path && last.current.ticket){
+    if (useFiles && !path && last.current.ticket) {
       setGenerating(true);
-      const failed=()=>{
-        if(serial!==seq.current)return;
+      const failed = () => {
+        if (serial !== seq.current) return;
         setGenerating(false);
-        voice.speaking=false;
+        voice.speaking = false;
         setSpeaking(false);
         setNote("Speech stopped. Press Replay to try again.");
       };
-      try{
-        cancelSpeech.current=speakReply(text,last.current.ticket,masterVolume,()=>{
-          if(serial!==seq.current)return;
-          setGenerating(false);
-          begin();
-        },finish,failed);
-      }catch{failed();}
+      try {
+        cancelSpeech.current = speakReply(
+          text,
+          last.current.ticket,
+          masterVolume,
+          () => {
+            if (serial !== seq.current) return;
+            setGenerating(false);
+            begin();
+          },
+          finish,
+          failed,
+        );
+      } catch {
+        failed();
+      }
       return;
     }
     if (useFiles && !path && live && /^[ -~\s‘’“”–—…]+$/.test(text)) {
@@ -248,7 +270,8 @@ export default function Talk() {
     const controller = new AbortController();
     request.current = controller;
     const { site, index } = intent(q);
-    if (site && (site!==visit().site || site==="projects")) setPortrait(false);
+    if (site && (site !== visit().site || site === "projects"))
+      setPortrait(false);
     if (site === "projects") selectProject(index);
     if (site === "certificates") showCertificate(0);
     const travel =
@@ -274,7 +297,10 @@ export default function Talk() {
         }),
       }).then(async (res) => {
         if (!res.ok) throw Error();
-        return {...await res.json(),ticket:res.headers.get("X-Voice-Ticket")||""};
+        return {
+          ...(await res.json()),
+          ticket: res.headers.get("X-Voice-Ticket") || "",
+        };
       });
       const [ok, data] = await Promise.all([travel, response]);
       if (controller.signal.aborted) return;
@@ -284,17 +310,19 @@ export default function Talk() {
         "Visitor: " + q,
         "Monishwar: " + data.answer,
       ].slice(-8);
-      setSource(data.source);
       if (data.reason) console.warn("[Guide]", data.reason);
       else if (process.env.NODE_ENV === "development")
         console.info("[Guide]", data.source);
       setAnswer(data.answer);
       turn.current++;
-      last.current = { q, ticket:data.ticket };
-      if(data.source!=="Local tour")setServerVoice(!!data.ticket);
+      last.current = { q, ticket: data.ticket };
+      if (data.source !== "Local tour") setServerVoice(!!data.ticket);
       // React as soon as the answer appears, even during a slow voice cold start.
-      if(!audioOK || !data.ticket)reactTo(q,data.answer);
-      else {startEmote();setAnimation("Agreeing");}
+      if (!audioOK || !data.ticket) reactTo(q, data.answer);
+      else {
+        startEmote();
+        setAnimation("Agreeing");
+      }
       read(data.answer);
     } catch {
       if (!controller.signal.aborted) {
@@ -329,11 +357,13 @@ export default function Talk() {
                   ? COPY.uiPreparingVoice
                   : speaking
                     ? COPY.uiSpeaking
-                    : source}
+                    : "Monishwar"}
         </strong>
-        {tour.phase==="here" && <button className={chip} onClick={()=>setPortrait(!portrait)}>
-          {portrait?"Exhibit":"Face me"}
-        </button>}
+        {tour.phase === "here" && (
+          <button className={chip} onClick={() => setPortrait(!portrait)}>
+            {portrait ? "Exhibit" : "Face me"}
+          </button>
+        )}
         <button className={chip} onClick={() => setCompact(!compact)}>
           {compact ? COPY.uiExpand : COPY.uiHide}
         </button>
@@ -423,30 +453,34 @@ export default function Talk() {
               {busy || generating || speaking ? COPY.uiStop : COPY.uiReplay}
             </button>
             <span className="self-center text-xs text-teal-200">
-              {live || serverVoice ? COPY.uiMonishwarAiVoice : COPY.uiMonishwarTourAudio}
+              {live || serverVoice
+                ? COPY.uiMonishwarAiVoice
+                : COPY.uiMonishwarTourAudio}
             </span>
           </div>
-          {!live && serverVoice===false && process.env.NODE_ENV === "development" && (
-            <label className="mt-2 block cursor-pointer text-xs text-teal-200">
-              {COPY.uiLoadVoice}
-              <input
-                className="hidden"
-                type="file"
-                accept=".bin"
-                onChange={async (e) => {
-                  const f = e.currentTarget.files?.[0];
-                  if (!f) return;
-                  try {
-                    await loadProfile(f);
-                    setLocal(true);
-                    setNote(COPY.uiVoiceReady);
-                  } catch {
-                    setNote(COPY.uiWrongVoice);
-                  }
-                }}
-              />
-            </label>
-          )}
+          {!live &&
+            serverVoice === false &&
+            process.env.NODE_ENV === "development" && (
+              <label className="mt-2 block cursor-pointer text-xs text-teal-200">
+                {COPY.uiLoadVoice}
+                <input
+                  className="hidden"
+                  type="file"
+                  accept=".bin"
+                  onChange={async (e) => {
+                    const f = e.currentTarget.files?.[0];
+                    if (!f) return;
+                    try {
+                      await loadProfile(f);
+                      setLocal(true);
+                      setNote(COPY.uiVoiceReady);
+                    } catch {
+                      setNote(COPY.uiWrongVoice);
+                    }
+                  }}
+                />
+              </label>
+            )}
           <label className="mt-2 flex gap-2 text-xs text-teal-100">
             <input
               type="checkbox"
@@ -457,7 +491,8 @@ export default function Talk() {
             {COPY.uiSendAfterISpeak}{" "}
           </label>
           <p className="mt-2 text-[11px] text-slate-300">
-            {note && <span className="block text-amber-200">{note}</span>}{COPY.uiDisclosure}
+            {note && <span className="block text-amber-200">{note}</span>}
+            {COPY.uiDisclosure}
           </p>
         </>
       )}
